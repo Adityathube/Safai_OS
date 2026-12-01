@@ -18,9 +18,7 @@ The badge and avatar gallery below fetch live data automatically from GitHub whe
 
 <div align="center">
 
-[![Contributors Count](https://img.shields.io/github/contributors/TheVicky1/Safai_OS?style=for-the-badge&color=00c853)](https://github.com/TheVicky1/Safai_OS/graphs/contributors)
-
-[![SafaiOS Contributors](https://contrib.rocks/image?repo=TheVicky1/Safai_OS)](https://github.com/TheVicky1/Safai_OS/graphs/contributors)
+[![Contributors Count](https://img.shields.io/github/contributors/TheVicky1/Safai_OS?style=for-the-badge&logo=github&color=00c853)](https://github.com/TheVicky1/Safai_OS/graphs/contributors)
 
 <!-- CONTRIBUTORS-LIST:START -->
 <table>

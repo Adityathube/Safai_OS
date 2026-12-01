@@ -5,7 +5,7 @@ const REPO = process.env.GITHUB_REPOSITORY || 'TheVicky1/Safai_OS';
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const START_MARKER = '<!-- CONTRIBUTORS-LIST:START -->';
 const END_MARKER = '<!-- CONTRIBUTORS-LIST:END -->';
-const COLUMNS = 6;
+const COLUMNS = 7;
 
 async function fetchContributors() {
   const headers = {
@@ -80,3 +80,4 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+
