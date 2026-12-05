@@ -24,8 +24,10 @@ The badge and avatar gallery below fetch live data automatically from GitHub whe
 <table>
   <tr>
     <td align="center"><a href="https://github.com/TheVicky1"><img src="https://avatars.githubusercontent.com/u/224829651?v=4&s=128" width="64" alt="TheVicky1"/><br /><sub><b>@TheVicky1</b></sub></a></td>
+    <td align="center"><a href="https://github.com/henrivalle"><img src="https://avatars.githubusercontent.com/u/23500676?v=4&s=128" width="64" alt="henrivalle"/><br /><sub><b>@henrivalle</b></sub></a></td>
     <td align="center"><a href="https://github.com/Isaias-Morais"><img src="https://avatars.githubusercontent.com/u/237669754?v=4&s=128" width="64" alt="Isaias-Morais"/><br /><sub><b>@Isaias-Morais</b></sub></a></td>
     <td align="center"><a href="https://github.com/saryeljaramany"><img src="https://avatars.githubusercontent.com/u/83401988?v=4&s=128" width="64" alt="saryeljaramany"/><br /><sub><b>@saryeljaramany</b></sub></a></td>
+    <td align="center"><a href="https://github.com/TariQMah"><img src="https://avatars.githubusercontent.com/u/21140774?v=4&s=128" width="64" alt="TariQMah"/><br /><sub><b>@TariQMah</b></sub></a></td>
   </tr>
 </table>
 <!-- CONTRIBUTORS-LIST:END -->
@@ -42,6 +44,10 @@ As community pull requests are accepted and merged into SafaiOS, contributors ar
 
 ### 🔌 API, Schemas & Backend
 - **Isaias Morais** ([@Isaias-Morais](https://github.com/Isaias-Morais)) ([#37](https://github.com/TheVicky1/Safai_OS/pull/37)) - *Implemented Pydantic v2 health check and system telemetry schemas (`ComponentStatus`, `HealthResponse`) in `src/schemas/health.py` with expanded unit tests and explicit `pydantic` dependency declarations*
+
+### 🧪 Testing, Fixtures & Tooling
+- **Henri Valle** ([@henrivalle](https://github.com/henrivalle)) ([#47](https://github.com/TheVicky1/Safai_OS/pull/47), [#48](https://github.com/TheVicky1/Safai_OS/pull/48)) - *Added deterministic Pillow synthetic waste-scene fixture (`tests/fixtures/synthetic_images.py`) and beginner-friendly object detection metrics glossary in `docs/EVALUATION_METHODOLOGY.md`*
+- **Tariq Mahmood** ([@TariQMah](https://github.com/TariQMah)) ([#38](https://github.com/TheVicky1/Safai_OS/pull/38)) - *Implemented standard-library mock incident seed dataset generator (`scripts/generate_mock_incidents.py`) with deterministic `--seed` support and unit tests*
 
 ### ⚙️ CI/CD, Infrastructure & Quality Engineering
 - **Sary Eljaramany** ([@saryeljaramany](https://github.com/saryeljaramany)) ([#19](https://github.com/TheVicky1/Safai_OS/pull/19)) - *Documented GitHub Actions concurrency group controls (`cancel-in-progress: true`) and Node.js 20.x matrix strategy in `docs/CI_PIPELINE.md`*
