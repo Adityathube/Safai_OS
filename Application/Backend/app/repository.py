@@ -1,0 +1,528 @@
+"""Repository interfaces and a deterministic in-memory implementation for tests."""
+
+from collections import defaultdict
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID, uuid4
+
+import httpx
+from fastapi import HTTPException, status
+
+from .config import Settings
+from .models import (
+    AssignmentRecord,
+    AuditRecord,
+    DetectionResponse,
+    DuplicateAssessmentRecord,
+    EvidenceRecord,
+    IncidentRecord,
+    VerificationRecord,
+)
+
+
+class DatabaseOperationError(HTTPException):
+    """Internal database failure retaining only a safe HTTP status for handling."""
+
+
+class Repository(Protocol):
+    """Persistence contract used by trusted command handlers."""
+
+    def get_incident(self, incident_id: UUID) -> IncidentRecord | None: ...
+    def save_incident(self, incident: IncidentRecord) -> None: ...
+    def save_analysis(self, incident_id: UUID, analysis: DetectionResponse) -> None: ...
+    def list_incidents(self) -> list[IncidentRecord]: ...
+    def save_duplicate_assessment(self, assessment: DuplicateAssessmentRecord) -> None: ...
+    def list_duplicate_assessments(self) -> list[DuplicateAssessmentRecord]: ...
+    def get_active_assignment(self, incident_id: UUID) -> AssignmentRecord | None: ...
+    def save_assignment(self, assignment: AssignmentRecord) -> None: ...
+
+    def list_assignments(
+        self, incident_id: UUID | None = None
+    ) -> list[AssignmentRecord]: ...
+    def save_evidence(self, evidence: EvidenceRecord) -> None: ...
+    def latest_evidence(self, incident_id: UUID) -> EvidenceRecord | None: ...
+    def save_verification(self, verification: VerificationRecord) -> None: ...
+    def add_audit(self, record: AuditRecord) -> None: ...
+    def list_audits(self) -> list[AuditRecord]: ...
+    def credit_reward(self, owner_id: UUID, incident_id: UUID, amount: int) -> bool: ...
+    def ledger_for(self, owner_id: UUID) -> list[dict[str, object]]: ...
+
+    def save_idempotent(
+        self, actor_id: UUID, action: str, key: str | None, value: object
+    ) -> object | None: ...
+
+
+class InMemoryRepository:
+    """Offline repository used only by tests and local development scaffolding."""
+
+    def __init__(self) -> None:
+        self.incidents: dict[UUID, IncidentRecord] = {}
+        self.assignments: dict[UUID, AssignmentRecord] = {}
+        self.evidence: dict[UUID, EvidenceRecord] = {}
+        self.verifications: list[VerificationRecord] = []
+        self.audits: list[AuditRecord] = []
+        self.duplicate_assessments: list[DuplicateAssessmentRecord] = []
+        self.ledger: dict[UUID, list[dict[str, object]]] = defaultdict(list)
+        self.rewarded_incidents: set[UUID] = set()
+        self.idempotency: dict[tuple[UUID, str, str], object] = {}
+
+    def get_incident(self, incident_id: UUID) -> IncidentRecord | None:
+        return self.incidents.get(incident_id)
+
+    def save_incident(self, incident: IncidentRecord) -> None:
+        incident.updated_at = datetime.utcnow()
+        self.incidents[incident.id] = incident
+
+    def save_analysis(self, incident_id: UUID, analysis: DetectionResponse) -> None:
+        incident = self.get_incident(incident_id)
+        if incident is None:
+            raise KeyError("incident not found")
+        incident.analysis = analysis
+        incident.updated_at = datetime.utcnow()
+
+    def list_incidents(self) -> list[IncidentRecord]:
+        return sorted(
+            self.incidents.values(), key=lambda item: item.created_at, reverse=True
+        )
+
+    def save_duplicate_assessment(self, assessment: DuplicateAssessmentRecord) -> None:
+        self.duplicate_assessments.append(assessment)
+
+    def list_duplicate_assessments(self) -> list[DuplicateAssessmentRecord]:
+        return list(self.duplicate_assessments)
+
+    def get_active_assignment(self, incident_id: UUID) -> AssignmentRecord | None:
+        active = {"ASSIGNED", "ACCEPTED", "EN_ROUTE", "IN_PROGRESS"}
+        return next(
+            (
+                item
+                for item in self.assignments.values()
+                if item.incident_id == incident_id and item.status in active
+            ),
+            None,
+        )
+
+    def save_assignment(self, assignment: AssignmentRecord) -> None:
+        current = self.get_active_assignment(assignment.incident_id)
+        if current is not None and current.id != assignment.id:
+            raise ValueError("incident already has an active assignment")
+        self.assignments[assignment.id] = assignment
+
+    def list_assignments(
+        self, incident_id: UUID | None = None
+    ) -> list[AssignmentRecord]:
+        values = self.assignments.values()
+        if incident_id is not None:
+            values = (item for item in values if item.incident_id == incident_id)
+        return sorted(values, key=lambda item: item.created_at, reverse=True)
+
+    def save_evidence(self, evidence: EvidenceRecord) -> None:
+        self.evidence[evidence.id] = evidence
+
+    def latest_evidence(self, incident_id: UUID) -> EvidenceRecord | None:
+        candidates = [
+            item for item in self.evidence.values() if item.incident_id == incident_id
+        ]
+        return max(candidates, key=lambda item: item.created_at) if candidates else None
+
+    def save_verification(self, verification: VerificationRecord) -> None:
+        self.verifications.append(verification)
+
+    def add_audit(self, record: AuditRecord) -> None:
+        self.audits.append(record)
+
+    def list_audits(self) -> list[AuditRecord]:
+        return list(reversed(self.audits))
+
+    def credit_reward(self, owner_id: UUID, incident_id: UUID, amount: int) -> bool:
+        if incident_id in self.rewarded_incidents:
+            return False
+        self.rewarded_incidents.add(incident_id)
+        self.ledger[owner_id].append(
+            {
+                "id": str(uuid4()),
+                "incident_id": str(incident_id),
+                "transaction_type": "REWARD_CREDIT",
+                "status": "POSTED",
+                "amount": amount,
+                "created_at": datetime.utcnow().isoformat(),
+            }
+        )
+        return True
+
+    def ledger_for(self, owner_id: UUID) -> list[dict[str, object]]:
+        return list(self.ledger[owner_id])
+
+    def save_idempotent(
+        self, actor_id: UUID, action: str, key: str | None, value: object
+    ) -> object | None:
+        if not key:
+            return None
+        token = (actor_id, action, key)
+        previous = self.idempotency.get(token)
+        if previous is not None:
+            return previous
+        self.idempotency[token] = value
+        return None
+
+
+class UnavailableRepository:
+    """Fail closed when a production datastore has not been configured."""
+
+    @staticmethod
+    def _unavailable() -> None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="database is not configured",
+        )
+
+    def __getattr__(self, _: str):
+        return self._unavailable
+
+
+class SupabaseRepository:
+    """Minimal server-only PostgREST repository using the service credential."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        key = settings.supabase_service_role_key.get_secret_value()
+        if not settings.supabase_url or not key:
+            raise ValueError("Supabase server credentials are required")
+        self.base = f"{settings.supabase_url.rstrip('/')}/rest/v1"
+        self.headers = {
+            "apikey": key,
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=representation",
+        }
+        self.client = httpx.Client(timeout=10.0)
+
+    def _request(
+        self,
+        method: str,
+        table: str,
+        *,
+        params: dict[str, str] | None = None,
+        json: object | None = None,
+    ) -> list[dict[str, object]]:
+        response = self.client.request(
+            method,
+            f"{self.base}/{table}",
+            params=params,
+            json=json,
+            headers=self.headers,
+        )
+        if response.status_code >= 400:
+            error = DatabaseOperationError(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="database operation failed",
+            )
+            error.db_status_code = response.status_code
+            raise error
+        return response.json() if response.content else []
+
+    @staticmethod
+    def _incident(row: dict[str, object]) -> IncidentRecord:
+        return IncidentRecord(
+            id=UUID(str(row["id"])),
+            reporter_id=UUID(str(row["reporter_id"])),
+            title=str(row["title"]),
+            description=str(row["description"]),
+            latitude=row.get("latitude"),
+            longitude=row.get("longitude"),
+            lifecycle_status=str(row["lifecycle_status"]),
+            created_at=datetime.fromisoformat(str(row["created_at"])),
+            updated_at=datetime.fromisoformat(str(row["updated_at"])),
+            submitted_at=(
+                datetime.fromisoformat(str(row["submitted_at"]))
+                if row.get("submitted_at")
+                else None
+            ),
+            citizen_verification_due_at=(
+                datetime.fromisoformat(str(row["citizen_verification_due_at"]))
+                if row.get("citizen_verification_due_at")
+                else None
+            ),
+            closed_at=(
+                datetime.fromisoformat(str(row["closed_at"]))
+                if row.get("closed_at")
+                else None
+            ),
+        )
+
+    def get_incident(self, incident_id: UUID) -> IncidentRecord | None:
+        rows = self._request(
+            "GET", "incidents", params={"id": f"eq.{incident_id}", "select": "*"}
+        )
+        return self._incident(rows[0]) if rows else None
+
+    def save_incident(self, incident: IncidentRecord) -> None:
+        row = {
+            "id": str(incident.id),
+            "reporter_id": str(incident.reporter_id),
+            "title": incident.title,
+            "description": incident.description,
+            "latitude": incident.latitude,
+            "longitude": incident.longitude,
+            "lifecycle_status": incident.lifecycle_status,
+            "submitted_at": (
+                incident.submitted_at.isoformat() if incident.submitted_at else None
+            ),
+            "citizen_verification_due_at": (
+                incident.citizen_verification_due_at.isoformat()
+                if incident.citizen_verification_due_at
+                else None
+            ),
+            "closed_at": incident.closed_at.isoformat() if incident.closed_at else None,
+        }
+        self._request("POST", "incidents", json=row, params={"on_conflict": "id"})
+
+    def save_analysis(self, incident_id: UUID, analysis: DetectionResponse) -> None:
+        self._request(
+            "POST",
+            "ai_analysis_results",
+            json={
+                "incident_id": str(incident_id),
+                "analysis_status": "COMPLETED",
+                "checkpoint_sha256": self.settings.e002_expected_sha256,
+                "detector_config": {
+                    "confidence_threshold": self.settings.e002_confidence,
+                    "image_size": self.settings.e002_imgsz,
+                    "nms_iou_threshold": self.settings.e002_iou,
+                },
+                "detections": [
+                    item.model_dump(mode="json") for item in analysis.detections
+                ],
+                "completed_at": datetime.utcnow().isoformat(),
+            },
+        )
+
+    def list_incidents(self) -> list[IncidentRecord]:
+        return [
+            self._incident(row)
+            for row in self._request(
+                "GET", "incidents", params={"select": "*", "order": "created_at.desc"}
+            )
+        ]
+
+    def save_duplicate_assessment(self, assessment: DuplicateAssessmentRecord) -> None:
+        self._request(
+            "POST",
+            "duplicate_assessments",
+            json={
+                "id": str(assessment.id),
+                "incident_id": str(assessment.incident_id),
+                "candidate_incident_id": str(assessment.candidate_incident_id),
+                "status": assessment.status,
+                "assessment_version": assessment.assessment_version,
+                "assessment_evidence": assessment.assessment_evidence,
+            },
+        )
+
+    def list_duplicate_assessments(self) -> list[DuplicateAssessmentRecord]:
+        return []
+
+    def get_active_assignment(self, incident_id: UUID) -> AssignmentRecord | None:
+        rows = self._request(
+            "GET",
+            "driver_assignments",
+            params={
+                "incident_id": f"eq.{incident_id}",
+                "status": "in.(ASSIGNED,ACCEPTED,EN_ROUTE,IN_PROGRESS)",
+                "select": "*",
+            },
+        )
+        return self._assignment(rows[0]) if rows else None
+
+    @staticmethod
+    def _assignment(row: dict[str, object]) -> AssignmentRecord:
+        return AssignmentRecord(
+            id=UUID(str(row["id"])),
+            incident_id=UUID(str(row["incident_id"])),
+            driver_id=UUID(str(row["driver_id"])),
+            assigned_by=UUID(str(row["assigned_by"])),
+            status=str(row["status"]),
+            created_at=datetime.fromisoformat(str(row["created_at"])),
+            completed_at=(
+                datetime.fromisoformat(str(row["completed_at"]))
+                if row.get("completed_at")
+                else None
+            ),
+        )
+
+    def save_assignment(self, assignment: AssignmentRecord) -> None:
+        self._request(
+            "POST",
+            "driver_assignments",
+            params={"on_conflict": "id"},
+            json={
+                "id": str(assignment.id),
+                "incident_id": str(assignment.incident_id),
+                "driver_id": str(assignment.driver_id),
+                "assigned_by": str(assignment.assigned_by),
+                "status": assignment.status,
+                "completed_at": (
+                    assignment.completed_at.isoformat()
+                    if assignment.completed_at
+                    else None
+                ),
+            },
+        )
+
+    def list_assignments(
+        self, incident_id: UUID | None = None
+    ) -> list[AssignmentRecord]:
+        params = {"select": "*"}
+        if incident_id:
+            params["incident_id"] = f"eq.{incident_id}"
+        return [
+            self._assignment(row)
+            for row in self._request("GET", "driver_assignments", params=params)
+        ]
+
+    def save_evidence(self, evidence: EvidenceRecord) -> None:
+        self._request(
+            "POST",
+            "cleanup_evidence",
+            params={"on_conflict": "id"},
+            json={
+                "id": str(evidence.id),
+                "incident_id": str(evidence.incident_id),
+                "assignment_id": str(evidence.assignment_id),
+                "submitted_by": str(evidence.submitted_by),
+                "statement": evidence.statement,
+                "status": evidence.status,
+            },
+        )
+
+    def latest_evidence(self, incident_id: UUID) -> EvidenceRecord | None:
+        rows = self._request(
+            "GET",
+            "cleanup_evidence",
+            params={
+                "incident_id": f"eq.{incident_id}",
+                "select": "*",
+                "order": "created_at.desc",
+                "limit": "1",
+            },
+        )
+        if not rows:
+            return None
+        row = rows[0]
+        return EvidenceRecord(
+            id=UUID(str(row["id"])),
+            incident_id=UUID(str(row["incident_id"])),
+            assignment_id=UUID(str(row["assignment_id"])),
+            submitted_by=UUID(str(row["submitted_by"])),
+            statement=row.get("statement"),
+            status=str(row["status"]),
+            created_at=datetime.fromisoformat(str(row["created_at"])),
+        )
+
+    def save_verification(self, verification: VerificationRecord) -> None:
+        self._request(
+            "POST",
+            "verification_decisions",
+            json={
+                "id": str(verification.id),
+                "incident_id": str(verification.incident_id),
+                "cleanup_evidence_id": str(verification.cleanup_evidence_id),
+                "status": verification.status,
+                "actor_kind": verification.actor_kind,
+                "decided_by": (
+                    str(verification.decided_by) if verification.decided_by else None
+                ),
+                "reason": verification.reason,
+                "decided_at": (
+                    verification.decided_at.isoformat()
+                    if verification.decided_at
+                    else None
+                ),
+            },
+        )
+
+    def add_audit(self, record: AuditRecord) -> None:
+        self._request(
+            "POST",
+            "audit_logs",
+            json={
+                "actor_id": str(record.actor_id),
+                "action": record.action,
+                "entity_type": record.entity_type,
+                "entity_id": str(record.entity_id) if record.entity_id else None,
+                "request_id": record.request_id,
+            },
+        )
+
+    def list_audits(self) -> list[AuditRecord]:
+        rows = self._request(
+            "GET", "audit_logs", params={"select": "*", "order": "created_at.desc"}
+        )
+        return [
+            AuditRecord(
+                id=UUID(str(row["id"])),
+                actor_id=UUID(str(row["actor_id"])),
+                action=str(row["action"]),
+                entity_type=str(row["entity_type"]),
+                entity_id=UUID(str(row["entity_id"])) if row.get("entity_id") else None,
+                created_at=datetime.fromisoformat(str(row["created_at"])),
+            )
+            for row in rows
+        ]
+
+    def credit_reward(self, owner_id: UUID, incident_id: UUID, amount: int) -> bool:
+        accounts = self._request(
+            "GET",
+            "safai_coin_accounts",
+            params={"owner_id": f"eq.{owner_id}", "select": "id"},
+        )
+        account_id = str(accounts[0]["id"]) if accounts else str(uuid4())
+        if not accounts:
+            self._request(
+                "POST",
+                "safai_coin_accounts",
+                json={"id": account_id, "owner_id": str(owner_id)},
+            )
+        key = f"reward:{incident_id}"
+        try:
+            self._request(
+                "POST",
+                "safai_coin_transactions",
+                json={
+                    "account_id": account_id,
+                    "incident_id": str(incident_id),
+                    "transaction_type": "REWARD_CREDIT",
+                    "amount": amount,
+                    "idempotency_key": key,
+                },
+            )
+            return True
+        except DatabaseOperationError as exc:
+            if getattr(exc, "db_status_code", None) == status.HTTP_409_CONFLICT:
+                return False
+            raise
+
+    def ledger_for(self, owner_id: UUID) -> list[dict[str, object]]:
+        accounts = self._request(
+            "GET",
+            "safai_coin_accounts",
+            params={"owner_id": f"eq.{owner_id}", "select": "id"},
+        )
+        if not accounts:
+            return []
+        return self._request(
+            "GET",
+            "safai_coin_transactions",
+            params={
+                "account_id": f"eq.{accounts[0]['id']}",
+                "select": "*",
+                "order": "created_at.desc",
+            },
+        )
+
+    def save_idempotent(
+        self, actor_id: UUID, action: str, key: str | None, value: object
+    ) -> object | None:
+        # Durable idempotency uses the unique ledger key; other commands are
+        # state-idempotent.
+        return None

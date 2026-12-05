@@ -1,0 +1,540 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-page: #060d0a;
+  --bg-surface: #0b1611;
+  --bg-card: rgba(15, 30, 23, 0.88);
+  --bg-card-hover: rgba(20, 40, 30, 0.95);
+  --bg-muted: #14281e;
+  --bg-input: #08110d;
+  --border-subtle: rgba(52, 211, 153, 0.14);
+  --border-strong: rgba(52, 211, 153, 0.32);
+  --text-primary: #f0fdf4;
+  --text-secondary: #94b8a3;
+  --text-muted: #648573;
+  --accent-emerald: #10b981;
+  --accent-emerald-bright: #34d399;
+  --accent-gold: #f59e0b;
+  --tone-info: #38bdf8;
+  --tone-warning: #fbbf24;
+  --tone-success: #22c55e;
+  --tone-danger: #f87171;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.12), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.06), transparent 32%),
+    var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+.safai-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.82rem;
+}
+
+/* App Shell Layout */
+.safai-layout {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.safai-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.safai-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+
+.safai-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #03150c;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.safai-brand-title {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.safai-brand-sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.safai-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.safai-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: left;
+}
+
+.safai-nav-btn:hover {
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--text-primary);
+}
+
+.safai-nav-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--accent-emerald-bright);
+  border-color: rgba(16, 185, 129, 0.3);
+  font-weight: 600;
+}
+
+.safai-nav-btn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.safai-nav-count {
+  font-size: 0.75rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.safai-sidebar-footer {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.safai-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.safai-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 28px;
+  background: rgba(6, 13, 10, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.safai-content {
+  padding: 24px 28px 40px;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* KPI Stats */
+.safai-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.safai-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.safai-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.safai-stat-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.safai-stat-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Master-Detail Workspace */
+.safai-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.safai-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.safai-list-item {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.safai-list-item:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+.safai-list-item.selected {
+  border-color: var(--accent-emerald);
+  background: rgba(16, 185, 129, 0.11);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+}
+
+/* Cards & Panels */
+.safai-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+
+.safai-card-muted {
+  background: rgba(11, 22, 17, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.safai-section-title {
+  margin: 0 0 6px 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.safai-muted {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+/* Badges & Pills */
+.safai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.safai-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.safai-badge--neutral {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+.safai-badge--info {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--tone-info);
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.safai-badge--warning {
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--tone-warning);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+.safai-badge--success {
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--tone-success);
+  border-color: rgba(34, 197, 94, 0.32);
+}
+
+.safai-badge--danger {
+  background: rgba(248, 113, 113, 0.14);
+  color: var(--tone-danger);
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+/* Buttons */
+.safai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.safai-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent-emerald);
+}
+
+.safai-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.safai-btn--primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #03150c;
+  border-color: #10b981;
+}
+
+.safai-btn--danger {
+  background: rgba(248, 113, 113, 0.16);
+  color: var(--tone-danger);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.safai-btn--ghost {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+/* Filter Chips */
+.safai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.safai-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.safai-chip.active {
+  background: rgba(16, 185, 129, 0.18);
+  color: var(--accent-emerald-bright);
+  border-color: var(--accent-emerald);
+}
+
+/* Forms */
+.safai-field {
+  margin-bottom: 14px;
+}
+
+.safai-label {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.safai-input,
+.safai-textarea,
+.safai-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.safai-input:focus,
+.safai-textarea:focus,
+.safai-select:focus {
+  outline: none;
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+/* Stepper */
+.safai-stepper {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0 18px;
+}
+
+.safai-step {
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.safai-step.done {
+  border-color: rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--tone-success);
+}
+
+.safai-step.current {
+  border-color: var(--accent-emerald);
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--text-primary);
+}
+
+.safai-step.alert {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.15);
+  color: var(--tone-danger);
+}
+
+/* Tables */
+.safai-table-wrap {
+  overflow-x: auto;
+}
+
+.safai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.safai-table th,
+.safai-table td {
+  text-align: left;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.safai-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Toast Banner */
+.safai-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 960px) {
+  .safai-layout {
+    grid-template-columns: 1fr;
+  }
+  .safai-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .safai-split {
+    grid-template-columns: 1fr;
+  }
+  .safai-stepper {
+    grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+  }
+}

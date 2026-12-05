@@ -74,3 +74,8 @@ scratch/
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# Frontend workspaces
+node_modules/
+dist/
+.vite/

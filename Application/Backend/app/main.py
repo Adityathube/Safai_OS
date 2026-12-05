@@ -1,0 +1,391 @@
+"""FastAPI entry point for trusted SafaiOS backend commands."""
+
+import asyncio
+import time
+from contextlib import asynccontextmanager
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Request,
+    UploadFile,
+    status,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from src.schemas.health import ComponentStatus, HealthResponse
+
+from .auth import (
+    AuthGateway,
+    SupabaseAuthGateway,
+    current_actor,
+    require_admin,
+    require_mutation_actor,
+)
+from .commands import CommandService
+from .config import Settings
+from .inference_adapter import E002InferenceAdapter
+from .logging_middleware import RequestLoggingMiddleware
+from .media import MediaGateway, SupabaseMediaGateway, sanitize_image_bytes
+from .models import (
+    Actor,
+    AdminVerificationCreate,
+    AssignmentCreate,
+    DraftCreate,
+    EvidenceCreate,
+    SignedUploadRequest,
+    SignedUrlRequest,
+    VerificationCreate,
+)
+from .repository import (
+    Repository,
+    SupabaseRepository,
+    UnavailableRepository,
+)
+from .rate_limit import RateLimiter
+from .workers.verification_expiry import VerificationExpiryWorker
+
+
+def create_app(
+    settings: Settings | None = None,
+    repository: Repository | None = None,
+    auth_gateway: AuthGateway | None = None,
+    inference_adapter: E002InferenceAdapter | None = None,
+    media_gateway: MediaGateway | None = None,
+) -> FastAPI:
+    """Create an injectable app for production wiring and offline integration tests."""
+    runtime = settings or Settings()
+    started = time.monotonic()
+    if repository is not None:
+        store = repository
+    elif runtime.supabase_url and runtime.supabase_service_role_key.get_secret_value():
+        store = SupabaseRepository(runtime)
+    else:
+        store = UnavailableRepository()
+    auth = auth_gateway or SupabaseAuthGateway(runtime)
+    inference = inference_adapter or E002InferenceAdapter(runtime)
+    media = media_gateway or SupabaseMediaGateway(runtime)
+    commands = CommandService(store, runtime)
+    expiry_worker = VerificationExpiryWorker(store)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # Verify the frozen checkpoint before an inference-capable process serves.
+        if app.state.inference is inference:
+            inference.verify_checkpoint()
+        worker_task: asyncio.Task[None] | None = None
+        if runtime.verification_expiry_worker_enabled:
+            worker_task = asyncio.create_task(
+                _run_expiry_worker(expiry_worker, runtime.verification_expiry_interval_seconds)
+            )
+        yield
+        if worker_task is not None:
+            worker_task.cancel()
+            try:
+                await worker_task
+            except asyncio.CancelledError:
+                pass
+        close = getattr(auth, "close", None)
+        if close is not None:
+            await close()
+
+    app = FastAPI(
+        title="SafaiOS Backend", version=runtime.app_version, lifespan=lifespan
+    )
+    app.state.settings = runtime
+    app.state.repository = store
+    app.state.auth_gateway = auth
+    app.state.inference = inference
+    app.state.media_gateway = media
+    app.state.commands = commands
+    app.state.expiry_worker = expiry_worker
+    app.state.started = started
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=runtime.cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+    )
+    app.add_middleware(
+        RateLimiter,
+        read_limit=runtime.rate_limit_read_requests,
+        mutation_limit=runtime.rate_limit_mutation_requests,
+        analysis_limit=runtime.rate_limit_analysis_requests,
+        window_seconds=runtime.rate_limit_window_seconds,
+    )
+    app.add_middleware(RequestLoggingMiddleware)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "detail": str(exc.detail),
+                "error": {"code": str(exc.status_code), "message": str(exc.detail)}
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(_: Request, __: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=500,
+            content={
+                "detail": "internal server error",
+                "error": {"code": "internal_error", "message": "internal server error"}
+            },
+        )
+
+    def service(request: Request) -> CommandService:
+        return request.app.state.commands
+
+    def storage(request: Request) -> MediaGateway:
+        return request.app.state.media_gateway
+
+    @app.get("/health", response_model=HealthResponse)
+    async def health(request: Request) -> HealthResponse:
+        configured = bool(request.app.state.settings.supabase_url)
+        return HealthResponse(
+            status="healthy" if configured else "degraded",
+            version=request.app.state.settings.app_version,
+            uptime_seconds=time.monotonic() - request.app.state.started,
+            model_loaded=request.app.state.inference.loaded,
+            database=ComponentStatus(
+                status="healthy" if configured else "degraded",
+                latency_ms=0.0,
+                message="configured" if configured else "not configured",
+            ),
+        )
+
+    @app.get("/auth/me")
+    async def auth_me(actor: Annotated[Actor, Depends(current_actor)]):
+        return {
+            "user_id": str(actor.user_id),
+            "role": actor.primary_role,
+            "display_name": actor.display_name,
+        }
+
+    @app.post("/incidents/drafts")
+    async def create_draft(
+        payload: DraftCreate,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.create_draft(actor, **payload.model_dump(), key=idempotency_key)
+
+    @app.post("/incidents/drafts/analyze")
+    @app.post("/incidents/drafts/{incident_id}/analyze", include_in_schema=False)
+    async def analyze_draft(
+        incident_id: UUID | None = None,
+        actor: Annotated[Actor, Depends(require_mutation_actor)] = None,
+        command: Annotated[CommandService, Depends(service)] = None,
+        file: UploadFile = File(...),
+        form_incident_id: Annotated[UUID | None, Form(alias="incident_id")] = None,
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        target_incident_id = incident_id or form_incident_id
+        if target_incident_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="incident_id is required",
+            )
+        if file.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="only JPEG, PNG, and WebP images are accepted",
+            )
+        clean_bytes, _, _ = sanitize_image_bytes(await file.read())
+        analysis = await app.state.inference.analyze_bytes(clean_bytes)
+        return command.attach_analysis(
+            actor, target_incident_id, analysis, idempotency_key
+        )
+
+    @app.post("/incidents/{incident_id}/submit")
+    async def submit_incident(
+        incident_id: UUID,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.submit(actor, incident_id, idempotency_key)
+
+    @app.get("/incidents")
+    async def list_incidents(
+        actor: Annotated[Actor, Depends(current_actor)],
+        command: Annotated[CommandService, Depends(service)],
+    ):
+        return command.visible_incidents(actor)
+
+    @app.get("/incidents/{incident_id}")
+    async def get_incident(
+        incident_id: UUID,
+        actor: Annotated[Actor, Depends(current_actor)],
+        command: Annotated[CommandService, Depends(service)],
+    ):
+        incident = next(
+            (
+                item
+                for item in command.visible_incidents(actor)
+                if item.id == incident_id
+            ),
+            None,
+        )
+        if incident is None:
+            raise HTTPException(status_code=404, detail="incident not found")
+        return incident
+
+    @app.post("/incidents/{incident_id}/assign")
+    async def assign(
+        incident_id: UUID,
+        payload: AssignmentCreate,
+        actor: Annotated[Actor, Depends(require_admin)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.assign(actor, incident_id, payload.driver_id, idempotency_key)
+
+    @app.post("/incidents/{incident_id}/assignment/accept")
+    async def accept_assignment(
+        incident_id: UUID,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.accept_assignment(actor, incident_id, idempotency_key)
+
+    @app.post("/incidents/{incident_id}/assignment/start")
+    async def start_assignment(
+        incident_id: UUID,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.start_assignment(actor, incident_id, idempotency_key)
+
+    @app.post("/incidents/{incident_id}/evidence")
+    async def evidence(
+        incident_id: UUID,
+        payload: EvidenceCreate,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.submit_evidence(
+            actor, incident_id, payload.statement, payload.media_ids, idempotency_key
+        )
+
+    @app.post("/incidents/{incident_id}/verify")
+    async def verify(
+        incident_id: UUID,
+        payload: VerificationCreate,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.verify(
+            actor,
+            incident_id,
+            payload.decision == "APPROVED",
+            payload.reason,
+            idempotency_key,
+        )
+
+    @app.post("/incidents/{incident_id}/admin-verify")
+    async def admin_verify(
+        incident_id: UUID,
+        payload: AdminVerificationCreate,
+        actor: Annotated[Actor, Depends(require_admin)],
+        command: Annotated[CommandService, Depends(service)],
+        idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    ):
+        return command.admin_verify(
+            actor,
+            incident_id,
+            payload.decision == "APPROVED",
+            payload.reason,
+            idempotency_key,
+        )
+
+    @app.get("/ledger/me")
+    async def ledger(
+        actor: Annotated[Actor, Depends(current_actor)],
+        command: Annotated[CommandService, Depends(service)],
+    ):
+        return {"transactions": command.ledger(actor)}
+
+    @app.get("/audit-logs")
+    async def audit_logs(
+        actor: Annotated[Actor, Depends(current_actor)],
+        command: Annotated[CommandService, Depends(service)],
+    ):
+        return command.audits(actor)
+
+    @app.post("/media/signed-upload")
+    async def signed_upload(
+        payload: SignedUploadRequest,
+        actor: Annotated[Actor, Depends(require_mutation_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        gateway: Annotated[MediaGateway, Depends(storage)],
+    ):
+        incident = next(
+            (
+                item
+                for item in command.visible_incidents(actor)
+                if item.id == payload.incident_id
+            ),
+            None,
+        )
+        if incident is None:
+            raise HTTPException(status_code=404, detail="incident not found")
+        if payload.media_kind == "REPORT" and incident.reporter_id != actor.actor_id:
+            raise HTTPException(
+                status_code=403, detail="only the reporter can upload report media"
+            )
+        if payload.media_kind == "CLEANUP" and not any(
+            item.driver_id == actor.actor_id
+            for item in command.repository.list_assignments(payload.incident_id)
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="only an assigned driver can upload cleanup media",
+            )
+        return await gateway.signed_upload(
+            actor, payload.incident_id, payload.media_kind, payload.filename
+        )
+
+    @app.get("/media/signed-url")
+    async def signed_url(
+        payload: Annotated[SignedUrlRequest, Depends()],
+        actor: Annotated[Actor, Depends(current_actor)],
+        command: Annotated[CommandService, Depends(service)],
+        gateway: Annotated[MediaGateway, Depends(storage)],
+    ):
+        if not any(
+            item.id == payload.incident_id for item in command.visible_incidents(actor)
+        ):
+            raise HTTPException(status_code=404, detail="incident not found")
+        return await gateway.signed_url(
+            actor, payload.incident_id, payload.bucket, payload.object_path
+        )
+
+    return app
+
+
+async def _run_expiry_worker(
+    worker: VerificationExpiryWorker, interval_seconds: float
+) -> None:
+    """Run the expiry worker periodically when explicitly enabled."""
+    while True:
+        worker.run_once()
+        await asyncio.sleep(interval_seconds)
+
+
+app = create_app()

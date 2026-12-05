@@ -1,0 +1,19 @@
+{
+  "name": "safaios-application",
+  "private": true,
+  "workspaces": [
+    "Shared",
+    "Citizen",
+    "Driver",
+    "Admin"
+  ],
+  "scripts": {
+    "dev:citizen": "npm --workspace=@safaios/citizen run dev",
+    "dev:driver": "npm --workspace=@safaios/driver run dev",
+    "dev:admin": "npm --workspace=@safaios/admin run dev",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}
+
