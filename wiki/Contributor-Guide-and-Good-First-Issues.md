@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Contributor Guide & Good First Issues**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Contributor Guide & Good First Issues
 
 <div align="center">
@@ -16,7 +26,7 @@
 
 Whether you are an aspiring open-source contributor, a computer vision researcher, a backend engineer, or a technical writer, **SafaiOS is built for you**:
 
-- ⚡ **Zero-Database Friction**: Run the full application test suite and all **151 automated tests** locally in under 10 seconds without needing a cloud account or local database.
+- ⚡ **Zero-Database Friction**: Run the full application test suite and all **180+ automated tests** locally in under 10 seconds without needing a cloud account or local database.
 - 🎯 **Scored Micro-Contributions**: Our beginner issues are intentionally scoped into **tiny, single-file tasks** (5 to 30 minutes of work) with exact file pointers and step-by-step acceptance criteria.
 - 🚀 **Fast Maintainer Turnaround**: First-time contributor pull requests receive priority review from core maintainers (target turnaround under 48 hours).
 - 🏛️ **Permanent Attribution**: Every merged pull request is permanently acknowledged in the repository and celebrated in release notes.
@@ -112,3 +122,10 @@ SafaiOS is committed to providing a welcoming, inclusive, and harassment-free en
 
 </div>
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Safai Coins & Civic Ledger](Safai-Coins-and-Civic-Ledger) | [🏠 Wiki Home](Home) | [Local Development & Environment Setup &rarr;](Local-Development-and-Environment-Setup) |

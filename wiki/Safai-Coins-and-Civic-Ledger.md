@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Safai Coins & Civic Ledger**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Safai Coins & Civic Ledger
 
 <div align="center">
@@ -92,3 +102,10 @@ Safai Coins are architected to integrate seamlessly with public utility billing 
 
 </div>
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Incident Lifecycle & Verification](Incident-Lifecycle-and-Verification) | [🏠 Wiki Home](Home) | [Contributor Guide & Good First Issues &rarr;](Contributor-Guide-and-Good-First-Issues) |

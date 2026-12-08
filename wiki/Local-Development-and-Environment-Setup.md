@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Local Development & Environment Setup**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Local Development & Environment Setup
 
 <div align="center">
@@ -42,7 +52,7 @@ pip install -e ".[dev]"
 
 ### Step 3: Verify the Python Test Suite
 ```bash
-# Run all 151 unit and regression tests
+# Run all 180+ unit and regression tests
 pytest tests/ -v
 ```
 
@@ -144,3 +154,10 @@ supabase db lint --level error --fail-on error
 
 </div>
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Contributor Guide & Good First Issues](Contributor-Guide-and-Good-First-Issues) | [🏠 Wiki Home](Home) | [Testing & Quality Gates &rarr;](Testing-and-Quality-Gates) |

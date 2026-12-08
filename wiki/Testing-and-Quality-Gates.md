@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Testing & Quality Gates**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Testing and Quality Gates
 
 Welcome to the comprehensive quality assurance guide for **SafaiOS**. To maintain production reliability across real-world urban municipal deployments, SafaiOS enforces strict multi-tier quality gates. Every pull request and contribution is automatically tested across computer vision, API contracts, PostgreSQL database migrations, row level security policies, and cryptographic audit ledgers.
@@ -12,7 +22,7 @@ SafaiOS employs a multi-layer verification strategy designed to prevent data lea
 
 ```mermaid
 flowchart TD
-    A["Developer Working Copy"] --> B["Layer 1: Python ML Suite\n151 unit tests with pytest"]
+    A["Developer Working Copy"] --> B["Layer 1: Python ML Suite\n180+ unit tests with pytest"]
     A --> C["Layer 2: Database pgTAP Suite\n24 security assertions with Supabase"]
     A --> D["Layer 3: Schema Linting\nsupabase db lint"]
     A --> E["Layer 4: Secret & Link Auditing\nzero credentials, valid anchors"]
@@ -31,7 +41,7 @@ flowchart TD
 
 ---
 
-## 1. Python ML and Core Test Suite (151 Tests)
+## 1. Python ML and Core Test Suite (180+ Tests)
 
 The Python test suite validates computer vision inference, YOLO11s tensor manipulations, box transformations, dataset stratification, inference profiling, and data augmentation pipelines.
 
@@ -57,7 +67,7 @@ Expected output:
 ```text
 ============================= test session starts =============================
 platform win32 / linux -- Python 3.11.x, pytest-9.1.1, pluggy-1.6.0
-collected 151 items
+collected 181 items
 
 tests/test_api_schemas.py .........................                      [ 16%]
 tests/test_dataset_augmentation.py ..........                            [ 23%]
@@ -75,7 +85,7 @@ tests/test_inference_postprocess.py .....                                [ 97%]
 tests/test_logger.py ..                                                  [ 98%]
 tests/test_profiler.py ..                                                [100%]
 
-============================= 151 passed in 4.82s =============================
+============================= 181 passed in 4.82s =============================
 ```
 
 ### Test Scope Breakdown
@@ -210,7 +220,7 @@ This utility verifies all relative markdown links across the `wiki/`, `docs/`, a
 SafaiOS protects the `main` branch with a GitHub Ruleset named **`Protect Main`**. To merge any pull request, two specific status checks must pass:
 
 1. **`Quality Gates & Verification (20.x)`**
-   - Runs full Python ML test suite (151 tests) on Ubuntu.
+   - Runs full Python ML test suite (180+ tests) on Ubuntu.
    - Spins up local Supabase CLI, applies all migrations, runs all 24 pgTAP tests, and executes database linting.
    - Executes `node scripts/secret-scan.mjs` and `node scripts/check-links.mjs`.
 2. **`Dependency Health & Vulnerability Scan (20.x)`**
@@ -232,7 +242,7 @@ SafaiOS protects the `main` branch with a GitHub Ruleset named **`Protect Main`*
 
 Before pushing your branch and opening a pull request, verify each of the following:
 
-- [ ] Python unit tests pass: `pytest tests/ -v` (151/151 passed).
+- [ ] Python unit tests pass: `pytest tests/ -v` (180+ tests passing).
 - [ ] No temporary checkpoints or virtual environments are staged (`git status`).
 - [ ] Code formatted according to standard conventions.
 - [ ] Secret scan passes: `node scripts/secret-scan.mjs`.
@@ -240,3 +250,10 @@ Before pushing your branch and opening a pull request, verify each of the follow
 - [ ] Commit history is clean and rebased against latest `upstream/main`.
 - [ ] Documentation updated in `wiki/` if functionality changed.
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Local Development & Environment Setup](Local-Development-and-Environment-Setup) | [🏠 Wiki Home](Home) | [Troubleshooting & FAQ &rarr;](Troubleshooting-and-FAQ) |

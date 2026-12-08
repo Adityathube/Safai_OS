@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **System Architecture**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # System Architecture
 
 <div align="center">
@@ -107,3 +117,10 @@ Powered by **PostgreSQL 17** within the Supabase ecosystem:
 
 </div>
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Vision & Civic Impact](Vision-and-Civic-Impact) | [🏠 Wiki Home](Home) | [Computer Vision & YOLO11s &rarr;](Computer-Vision-and-YOLO11s) |

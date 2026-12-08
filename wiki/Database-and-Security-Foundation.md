@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Database & Security Foundation**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Database & Security Foundation
 
 <div align="center">
@@ -121,3 +131,10 @@ SafaiOS defines two dedicated private storage buckets:
 
 </div>
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Computer Vision & YOLO11s](Computer-Vision-and-YOLO11s) | [🏠 Wiki Home](Home) | [Incident Lifecycle & Verification &rarr;](Incident-Lifecycle-and-Verification) |

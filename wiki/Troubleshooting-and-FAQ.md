@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Troubleshooting & FAQ**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Troubleshooting and Frequently Asked Questions (FAQ)
 
 This guide documents solutions for known installation errors, container environment issues, testing failures, and GitHub branch ruleset constraints encountered when working on **SafaiOS**.
@@ -222,13 +232,13 @@ GitHub blocks merging if there are unresolved comments from code reviews.
 ## 5. Frequently Asked Questions (FAQ)
 
 ### Q: Do I need a physical GPU to contribute to SafaiOS?
-**A**: No. All 151 unit tests and inference verification routines are designed to run cleanly on CPU. SafaiOS automatically falls back to CPU tensor operations when CUDA or Apple MPS hardware is absent.
+**A**: No. All 180+ unit tests and inference verification routines are designed to run cleanly on CPU. SafaiOS automatically falls back to CPU tensor operations when CUDA or Apple MPS hardware is absent.
 
 ### Q: What is the recommended pull request workflow?
 1. Fork `TheVicky1/Safai_OS` on GitHub.
 2. Clone your fork locally and create a descriptive branch: `git checkout -b fix/issue-title`.
 3. Make atomic, well-documented changes.
-4. Run tests: `pytest tests/ -v` (151 passing).
+4. Run tests: `pytest tests/ -v` (180+ passing).
 5. Run secret scan: `node scripts/secret-scan.mjs`.
 6. Push to your fork and submit a PR to `main`.
 7. Once approved and checks pass, the maintainers will squash-merge your PR.
@@ -239,3 +249,10 @@ Open an issue using the **Dataset Expansion Proposal** template or start a threa
 ### Q: Who can I contact for urgent security vulnerabilities?
 Please do not open public issues for security vulnerabilities. Follow the instructions in `SECURITY.md` or contact the core maintainers directly.
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; Testing & Quality Gates](Testing-and-Quality-Gates) | [🏠 Wiki Home](Home) | [Wiki Home &rarr;](Home) |

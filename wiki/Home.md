@@ -1,16 +1,24 @@
-<h1 align="center">Welcome to the SafaiOS Official Wiki</h1>
-
 <div align="center">
+
+<a href="https://github.com/TheVicky1/Safai_OS">
+  <img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS - Civic Waste Intelligence & Municipal Operating System" width="420" />
+</a>
+
+<h1>SafaiOS Official Wiki</h1>
 
 **The Intelligence Behind Cleaner Cities**  
 *Detect. Act. Verify.*
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-00c853.svg?style=flat-square)](https://github.com/TheVicky1/Safai_OS/blob/main/LICENSE)
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![YOLO11s](https://img.shields.io/badge/YOLO-11s-00599C.svg?style=flat-square)](https://github.com/ultralytics/ultralytics)
-[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791.svg?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E.svg?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
-[![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-brightgreen.svg?style=flat-square)](Contributor-Guide-and-Good-First-Issues)
+<br />
+
+[![CI](https://img.shields.io/github/actions/workflow/status/TheVicky1/Safai_OS/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/TheVicky1/Safai_OS/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00c853.svg?style=for-the-badge)](https://github.com/TheVicky1/Safai_OS/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React 19](https://img.shields.io/badge/React-19-20232A.svg?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![YOLO11s](https://img.shields.io/badge/YOLO-11s-00599C.svg?style=for-the-badge&logo=ultralytics&logoColor=white)](https://github.com/ultralytics/ultralytics)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_17-3ECF8E.svg?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-0e8a16.svg?style=for-the-badge)](Contributor-Guide-and-Good-First-Issues)
 
 </div>
 
@@ -18,62 +26,65 @@
 
 ## 🌟 What is SafaiOS?
 
-**SafaiOS** is a next-generation open-source **Civic Waste Intelligence & Municipal Operating System**. It bridges the gap between citizens, municipal sanitation fleets, and urban administrators by pairing cutting-edge computer vision with a zero-trust, server-authoritative database foundation.
+**SafaiOS** is an open-source **Civic Waste Intelligence & Municipal Operating System** for **smart city sanitation**, **AI waste detection**, and **verifiable urban cleanup accountability**. It connects citizens, municipal sanitation fleets, and city administrators through a full-stack platform combining **YOLO11s computer vision**, a **FastAPI REST backend**, **React 19 + TypeScript portals**, and a **zero-trust Supabase PostgreSQL / PostGIS database**.
 
-Unlike legacy municipal reporting portals where complaints disappear into bureaucratic black holes, SafaiOS introduces **verifiable proof-of-work cleanup protocols**:
-- **Real-Time AI Detection**: Automated waste localization and material categorization powered by a customized **YOLO11s** backbone trained on 10,000+ audited images.
-- **Deterministic Fleet Dispatch**: Automated dispatch and routing for sanitation drivers with single-active-assignment enforcement.
-- **Dual-Actor Visual Verification**: Before-and-after photographic evidence verified directly by the reporting citizen, with automated 7-day administrative escalation.
-- **Anti-Fraud Security**: Strict disqualification preventing cleanup performers from verifying their own work under any circumstance.
-- **Civic Incentives**: Idempotent **Safai Coins** minted to citizens upon confirmed cleanup verification.
+Traditional civic complaint portals fail because reports vanish into administrative voids or get closed as **ghost cleanups** without visual proof. SafaiOS solves this with **end-to-end proof-of-work verification**:
+
+- **Real-Time AI Waste Detection**: Automated street-litter localization and 5-class material categorization powered by **Ultralytics YOLO11s** (`768px` inference pipeline trained on `10,000+` curated images).
+- **Three Role-Based Web Portals**: Dedicated **Citizen**, **Driver**, and **Admin** React 19 + TypeScript applications sharing a unified design system (`Application/Shared`).
+- **Deterministic Fleet Dispatch**: Single-active-assignment enforcement and geospatial duplicate clustering via FastAPI and PostGIS.
+- **Dual-Actor Visual Verification**: Before-and-after cleanup evidence verified by the reporting citizen, backed by a 7-day administrative escalation window and strict anti-self-verification guards.
+- **Immutable Civic Rewards**: Idempotent **Safai Coins** ledger rewarding verified civic participation without double-spend risk.
 
 ---
 
 ## 🧭 Wiki Table of Contents
 
-Navigate the complete SafaiOS technical and operational documentation below:
-
-### 🏛️ Architecture & Core Philosophy
-1. [**Vision & Civic Impact**](Vision-and-Civic-Impact) - The urban sanitation crisis, municipal accountability, and civic tech vision.
-2. [**System Architecture**](System-Architecture) - End-to-end component boundaries, client apps, server API, and database layer.
-3. [**Computer Vision & YOLO11s**](Computer-Vision-and-YOLO11s) - Model evolution (`E001`-`E004`), 768px input pipeline, waste taxonomy, and evaluation.
-4. [**Database & Security Foundation**](Database-and-Security-Foundation) - 16 relational entities, Row-Level Security (RLS), and private storage rules.
-5. [**Incident Lifecycle & Verification**](Incident-Lifecycle-and-Verification) - State machine transitions, proof-of-work evidence, and anti-fraud enforcement.
-6. [**Safai Coins & Civic Ledger**](Safai-Coins-and-Civic-Ledger) - Idempotent reward transaction architecture and municipal utility redemption.
+### 🏛️ Architecture & Core Platform
+| Page | Focus & Key Topics |
+| :--- | :--- |
+| 1. [**Vision & Civic Impact**](Vision-and-Civic-Impact) | Urban sanitation bottlenecks, smart city accountability, UN SDGs, Swachh Bharat alignment |
+| 2. [**System Architecture**](System-Architecture) | React 19 portals, FastAPI backend, YOLO11s inference service, Supabase PostgreSQL/PostGIS |
+| 3. [**Computer Vision & YOLO11s**](Computer-Vision-and-YOLO11s) | `E001`-`E004` model evolution, `768px` preprocessing, 5-class taxonomy, `SafaiOS_Dataset_v10k` |
+| 4. [**Database & Security Foundation**](Database-and-Security-Foundation) | 16 relational tables, 100% Row-Level Security (RLS), private storage buckets, RBAC |
+| 5. [**Incident Lifecycle & Verification**](Incident-Lifecycle-and-Verification) | State machine transitions, proof-of-work evidence, anti-self-verification, 7-day escalation |
+| 6. [**Safai Coins & Civic Ledger**](Safai-Coins-and-Civic-Ledger) | Idempotent reward ledger, double-spend prevention, municipal utility redemption |
 
 ### 🛠️ Developer & Contributor Hub
-7. [**Contributor Guide & Good First Issues**](Contributor-Guide-and-Good-First-Issues) - Start here! Zero-database micro-contributions, 5-30 min tasks, and PR guide.
-8. [**Local Development & Environment Setup**](Local-Development-and-Environment-Setup) - Complete setup runbook for Windows (WSL 2), macOS, and Linux.
-9. [**Testing & Quality Gates**](Testing-and-Quality-Gates) - Automated test matrix (151 Python suites, pgTAP database tests, db linting).
-10. [**Troubleshooting & FAQ**](Troubleshooting-and-FAQ) - Solutions for Docker, WSL, Python environments, and database migrations.
+| Page | Focus & Key Topics |
+| :--- | :--- |
+| 7. [**Contributor Guide & Good First Issues**](Contributor-Guide-and-Good-First-Issues) | Start here: `good first issue`, `up-for-grabs`, `hacktoberfest`, branching, PR checklist |
+| 8. [**Local Development & Environment Setup**](Local-Development-and-Environment-Setup) | Windows (WSL 2), macOS, and Linux setup for Python, FastAPI, React/Vite, and Supabase |
+| 9. [**Testing & Quality Gates**](Testing-and-Quality-Gates) | Pytest ML & Backend suites, pgTAP database tests, Vitest UI tests, secret-scan & link-check |
+| 10. [**Troubleshooting & FAQ**](Troubleshooting-and-FAQ) | Docker, WSL 2, Python `.venv`, PyTorch, FastAPI, and Supabase migration fixes |
 
 ---
 
 ## 🚀 Why Contribute to SafaiOS?
 
-SafaiOS is built with high engineering craft and is deliberately designed to be one of the most welcoming open-source projects on GitHub:
+SafaiOS is engineered to be welcoming for first-time contributors and seasoned open-source maintainers alike:
 
-- ⚡ **Zero-Database Local Testing**: Run the complete **151-suite Python regression matrix** immediately in `.venv` without needing a local database or cloud account.
-- 🎯 **Laser-Focused Micro-Issues**: Contributor tasks are cleanly scoped to single files with concrete acceptance criteria and zero ambiguity.
-- 🏎️ **Fast Review Turnaround**: Core maintainers prioritize first-time contributor pull requests with a target turnaround under 48 hours.
-- 🌍 **Real Civic Impact**: Your code contributes directly to cleaner streets, transparent governance, and environmental sustainability.
+- ⚡ **Zero-Database Local Testing**: Run the Python ML and FastAPI tests immediately in `.venv` without provisioning cloud services or local Docker containers.
+- 🎯 **Well-Scoped Issues**: Browse curated [`good first issue`](https://github.com/TheVicky1/Safai_OS/labels/good%20first%20issue), [`up-for-grabs`](https://github.com/TheVicky1/Safai_OS/labels/up-for-grabs), and [`hacktoberfest`](https://github.com/TheVicky1/Safai_OS/labels/hacktoberfest) tasks across Python, FastAPI, React, TypeScript, Computer Vision, PostgreSQL, and CI/CD.
+- 🛡️ **Automated Quality Gates**: Fast feedback from Pytest, Vitest, Flake8/Black, secret scanning, and markdown link validation on every pull request.
+- 🌍 **Real-World Civic Impact**: Every merged PR strengthens open-source municipal infrastructure for cleaner cities.
 
-👉 **Ready to get started?** Head over to our [**Contributor Guide & Good First Issues**](Contributor-Guide-and-Good-First-Issues) to pick your first task!
+👉 **Ready to make your first PR?** Start with the [**Contributor Guide & Good First Issues**](Contributor-Guide-and-Good-First-Issues) or jump straight into [open issues](https://github.com/TheVicky1/Safai_OS/issues).
 
 ---
 
-## 🔍 Key Project Specifications
+## 🔍 Platform Specifications
 
 | Attribute | Specification |
 | :--- | :--- |
-| **Repository** | `TheVicky1/Safai_OS` |
-| **Primary Languages** | Python 3.11, PL/pgSQL, TypeScript / SQL |
-| **Vision Model** | Ultralytics YOLO11s (768px, conf 0.25, NMS IoU 0.60) |
-| **Dataset Scale** | `SafaiOS_Dataset_v10k` (10,000+ curated street waste images) |
-| **Taxonomy Classes** | Plastic Bottle, Wrapper/Bag, Paper/Cardboard, Glass, Metal Can |
-| **Database Engine** | PostgreSQL 17 (Supabase local stack) |
-| **Security Coverage** | Row-Level Security (RLS) enabled on 100% of tables |
-| **Automated Test Matrix**| 151 Python unit tests + 24 pgTAP database authorization tests |
+| **Repository** | [`TheVicky1/Safai_OS`](https://github.com/TheVicky1/Safai_OS) |
+| **Backend API** | FastAPI (Python 3.11) with bearer auth, RBAC, rate limiting, and structured logging |
+| **Frontend Portals** | React 19 + TypeScript + Vite (`Citizen`, `Driver`, `Admin`, and `Shared` design system) |
+| **Vision Model** | Ultralytics YOLO11s (`768px`, confidence `0.25`, NMS IoU `0.60`, `E002` production checkpoint) |
+| **Dataset Scale** | `SafaiOS_Dataset_v10k` (`10,000+` audited street-waste images) |
+| **Waste Classes** | Plastic Bottle, Plastic Wrapper / Bag, Paper / Cardboard, Glass Bottle / Container, Metal Can |
+| **Database Engine** | PostgreSQL 17 + PostGIS (Supabase local & cloud stack) |
+| **Security Model** | Row-Level Security (RLS) on 100% of tables, private media buckets, secret-scan CI |
 | **License** | MIT License |
 
 ---
@@ -81,7 +92,6 @@ SafaiOS is built with high engineering craft and is deliberately designed to be 
 <div align="center">
 
 **SafaiOS - The Intelligence Behind Cleaner Cities.**  
-[Main Repository](https://github.com/TheVicky1/Safai_OS) · [Issue Tracker](https://github.com/TheVicky1/Safai_OS/issues) · [Discussions](https://github.com/TheVicky1/Safai_OS/discussions)
+[GitHub Repository](https://github.com/TheVicky1/Safai_OS) · [Good First Issues](https://github.com/TheVicky1/Safai_OS/labels/good%20first%20issue) · [Up for Grabs](https://github.com/TheVicky1/Safai_OS/labels/up-for-grabs) · [Discussions](https://github.com/TheVicky1/Safai_OS/discussions)
 
 </div>
-

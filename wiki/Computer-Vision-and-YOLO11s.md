@@ -1,3 +1,13 @@
+<!-- SAFAIOS_WIKI_HEADER -->
+<div align="right">
+  <a href="Home"><img src="https://raw.githubusercontent.com/TheVicky1/Safai_OS/main/assets/safai-logo.png" alt="SafaiOS" width="120" /></a>
+</div>
+
+[🏠 SafaiOS Wiki](Home) &rsaquo; **Computer Vision & YOLO11s**
+
+---
+<!-- SAFAIOS_WIKI_HEADER_END -->
+
 # Computer Vision & YOLO11s Engine
 
 <div align="center">
@@ -136,3 +146,10 @@ To ensure transparent reporting, SafaiOS models are evaluated along two orthogon
 
 </div>
 
+
+<!-- SAFAIOS_WIKI_NAV -->
+---
+
+| Previous | Home | Next |
+| :--- | :---: | ---: |
+| [&larr; System Architecture](System-Architecture) | [🏠 Wiki Home](Home) | [Database & Security Foundation &rarr;](Database-and-Security-Foundation) |
