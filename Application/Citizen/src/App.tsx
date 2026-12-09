@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -43,6 +43,7 @@ export function App() {
   const [ledger, setLedger] = useState<SafaiCoinAccount>(INITIAL_DEMO_LEDGER);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [isGpsLoading, setIsGpsLoading] = useState(false);
+  const gpsRequestId = useRef(0);
 
   // Draft report state
   const [title, setTitle] = useState('');
@@ -54,6 +55,7 @@ export function App() {
   const [previewObjectUrl, setPreviewObjectUrl] = useState<string | undefined>(undefined);
   const [draftAiResult, setDraftAiResult] = useState<DetectionResponse | null>(null);
 function handleGetCurrentLocation() {
+  const requestId = ++gpsRequestId.current;
   if (!navigator.geolocation) {
     setStatusMessage(
       'Geolocation is not supported by your browser.'
@@ -66,6 +68,7 @@ function handleGetCurrentLocation() {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      if (requestId !== gpsRequestId.current) return;
       setLatitude(position.coords.latitude.toFixed(6));
       setLongitude(position.coords.longitude.toFixed(6));
 
@@ -73,6 +76,7 @@ function handleGetCurrentLocation() {
       setStatusMessage('Current location captured successfully.');
     },
     (error) => {
+      if (requestId !== gpsRequestId.current) return;
       setIsGpsLoading(false);
 
       switch (error.code) {
@@ -188,6 +192,8 @@ function handleGetCurrentLocation() {
 
   function handleSubmitDraft(event: React.FormEvent) {
     event.preventDefault();
+    gpsRequestId.current += 1;
+    setIsGpsLoading(false);
     const parsedLatitude = Number(latitude.trim());
 const parsedLongitude = Number(longitude.trim());
 
@@ -633,7 +639,11 @@ if (
                     id="incident-lat"
                     className="safai-input"
                     value={latitude}
-                    onChange={(e) => setLatitude(e.target.value)}
+                    onChange={(e) => {
+                      gpsRequestId.current += 1;
+                      setIsGpsLoading(false);
+                      setLatitude(e.target.value);
+                    }}
                   />
                 </div>
                 <div className="safai-field">
@@ -644,7 +654,11 @@ if (
                     id="incident-lon"
                     className="safai-input"
                     value={longitude}
-                    onChange={(e) => setLongitude(e.target.value)}
+                    onChange={(e) => {
+                      gpsRequestId.current += 1;
+                      setIsGpsLoading(false);
+                      setLongitude(e.target.value);
+                    }}
                   />
                 </div>
               </div>
