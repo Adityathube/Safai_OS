@@ -184,5 +184,6 @@ describe("SafaiOS Citizen Platform", () => {
     expect(screen.getAllByText("Report at Null Island").length).toBeGreaterThan(
       0,
     );
+    expect(screen.getByText(/Dadar West, Mumbai \(0, 0\)/)).toBeTruthy();
   });
 });
