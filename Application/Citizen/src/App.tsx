@@ -195,23 +195,23 @@ export function App() {
     gpsRequestId.current += 1;
     setIsGpsLoading(false);
     const parsedLatitude = Number(latitude.trim());
-  const parsedLongitude = Number(longitude.trim());
+    const parsedLongitude = Number(longitude.trim());
 
-  if (
-    !latitude.trim() ||
-    !longitude.trim() ||
-    !Number.isFinite(parsedLatitude) ||
-    !Number.isFinite(parsedLongitude) ||
-    parsedLatitude < -90 ||
-    parsedLatitude > 90 ||
-    parsedLongitude < -180 ||
-    parsedLongitude > 180
-  ) {
-    setStatusMessage(
-      'Please enter valid latitude (-90 to 90) and longitude (-180 to 180).'
-    );
-    return;
-  }
+    if (
+      !latitude.trim() ||
+      !longitude.trim() ||
+      !Number.isFinite(parsedLatitude) ||
+      !Number.isFinite(parsedLongitude) ||
+      parsedLatitude < -90 ||
+      parsedLatitude > 90 ||
+      parsedLongitude < -180 ||
+      parsedLongitude > 180
+    ) {
+      setStatusMessage(
+        'Please enter valid latitude (-90 to 90) and longitude (-180 to 180).'
+      );
+      return;
+    }
     if (!title.trim() || !description.trim()) {
       setStatusMessage('Please provide both an incident title and description.');
       return;
